@@ -16,7 +16,6 @@ public class Presupuesto {
 	private int numGastos;
 
 	public static final int MAX_MOVIMIENTOS = 100;
-	private static int presupuestosCreados = 0;
 
 	public Presupuesto(Estudiante titular, double limiteSemanal) {
 		this.titular = titular;
@@ -28,14 +27,11 @@ public class Presupuesto {
 		this.gastos = new Gasto[MAX_MOVIMIENTOS];
 		this.numIngresos = 0;
 		this.numGastos = 0;
-		presupuestosCreados++;
 	}
 
 	// ---------- Getters ----------
-	public Estudiante getTitular() {
-		return titular;
-	}
-
+	// AppFinanzas muestra el saldo y el límite en el menú y en las alertas.
+	// titular, ingresos, gastos y los contadores se usan solo dentro de esta clase.
 	public double getSaldo() {
 		return saldo;
 	}
@@ -44,19 +40,9 @@ public class Presupuesto {
 		return limiteSemanal;
 	}
 
-	public int getNumIngresos() {
-		return numIngresos;
-	}
-
-	public int getNumGastos() {
-		return numGastos;
-	}
-
-	public static int getPresupuestosCreados() {
-		return presupuestosCreados;
-	}
-
 	// ---------- Setter con regla de negocio ----------
+	// Es el único setter público del proyecto: el estudiante puede cambiar
+	// su límite desde el menú (opción 6).
 	// Regla RN6: el límite semanal debe ser mayor que 0
 	public boolean setLimiteSemanal(double limiteSemanal) {
 		if (limiteSemanal > 0) {
