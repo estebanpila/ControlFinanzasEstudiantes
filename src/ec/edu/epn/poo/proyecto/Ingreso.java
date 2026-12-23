@@ -4,6 +4,10 @@ import java.util.Locale;
 
 /**
  * Dinero que recibe el estudiante: mesada, beca, trabajo, etc.
+ *
+ * Un ingreso no cambia después de crearse: si se pudiera modificar su monto
+ * después de registrarlo, el saldo del Presupuesto quedaría desactualizado.
+ * Por eso los setters son privados y solo los usa el constructor.
  */
 public class Ingreso {
 	private String descripcion;
@@ -30,25 +34,15 @@ public class Ingreso {
 		}
 	}
 
-	// ---------- Getters ----------
-	public String getDescripcion() {
-		return descripcion;
-	}
-
-	public String getFuente() {
-		return fuente;
-	}
-
+	// ---------- Getter ----------
+	// Presupuesto necesita el monto para actualizar el saldo y sumar totales.
+	// Los demás datos se muestran con toString().
 	public double getMonto() {
 		return monto;
 	}
 
-	public int getSemana() {
-		return semana;
-	}
-
-	// ---------- Setters con reglas de negocio ----------
-	public boolean setDescripcion(String descripcion) {
+	// ---------- Setters privados con reglas de negocio ----------
+	private boolean setDescripcion(String descripcion) {
 		if (descripcion != null && !descripcion.strip().isEmpty()) {
 			this.descripcion = descripcion.strip();
 			return true;
@@ -57,7 +51,7 @@ public class Ingreso {
 	}
 
 	// Regla RN4: la fuente debe ser una de la lista FUENTES
-	public boolean setFuente(String fuente) {
+	private boolean setFuente(String fuente) {
 		if (!esFuenteValida(fuente)) {
 			return false;
 		}
@@ -69,7 +63,7 @@ public class Ingreso {
 		return true;
 	}
 
-	// Método static: se puede usar sin crear un Ingreso (Ingreso.esFuenteValida("x"))
+	// Método static público: AppFinanzas lo usa para validar antes de crear el Ingreso
 	public static boolean esFuenteValida(String fuente) {
 		if (fuente == null) {
 			return false;
@@ -83,7 +77,7 @@ public class Ingreso {
 	}
 
 	// Regla RN3: el monto debe ser mayor que 0 y no superar el máximo
-	public boolean setMonto(double monto) {
+	private boolean setMonto(double monto) {
 		if (monto > 0 && monto <= MONTO_MAXIMO) {
 			this.monto = monto;
 			return true;
@@ -92,7 +86,7 @@ public class Ingreso {
 	}
 
 	// Regla RN5: la semana va de 1 a 16
-	public boolean setSemana(int semana) {
+	private boolean setSemana(int semana) {
 		if (semana >= 1 && semana <= SEMANAS_SEMESTRE) {
 			this.semana = semana;
 			return true;
