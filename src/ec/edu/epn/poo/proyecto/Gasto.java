@@ -1,61 +1,41 @@
 package ec.edu.epn.poo.proyecto;
 
-import java.util.Locale;
-
 /**
- * Dinero que gasta el estudiante en una categoría y una semana del semestre.
- *
- * Un gasto no cambia después de crearse: si se pudiera modificar su monto
- * después de registrarlo, el saldo del Presupuesto quedaría desactualizado.
- * Por eso los setters son privados y solo los usa el constructor.
+ * HERENCIA: un Gasto ES UN Movimiento que resta dinero del saldo.
+ * Hereda descripción, monto y semana; solo agrega la categoría.
+ * Un gasto no cambia después de crearse, por eso su setter es privado.
  */
-public class Gasto {
-	private String descripcion;
+public class Gasto extends Movimiento {
 	private String categoria;
-	private double monto;
-	private int semana;
 
 	public static final String[] CATEGORIAS =
 		{"Alimentación", "Transporte", "Materiales", "Vivienda", "Otros"};
-	public static final double MONTO_MAXIMO = 5000.0;
 
 	public Gasto(String descripcion, String categoria, double monto, int semana) {
-		if (!setDescripcion(descripcion)) {
-			this.descripcion = "Sin descripción";
-		}
+		super(descripcion, monto, semana);   // el padre valida lo común
 		if (!setCategoria(categoria)) {
 			this.categoria = "Otros";
 		}
-		if (!setMonto(monto)) {
-			this.monto = 0.0;      // un gasto de 0 no se acepta en el presupuesto
-		}
-		if (!setSemana(semana)) {
-			this.semana = 1;
-		}
 	}
 
-	// ---------- Getters ----------
-	// Presupuesto los usa para el saldo, el gasto por categoría y el gasto por semana;
-	// AppFinanzas usa la semana para la alerta del límite semanal.
+	// ---------- Getter ----------
+	// Presupuesto lo usa para calcular el gasto por categoría
 	public String getCategoria() {
 		return categoria;
 	}
 
-	public double getMonto() {
-		return monto;
+	// POLIMORFISMO: implementación del método abstracto del padre
+	@Override
+	public double calcularEfecto() {
+		return -getMonto();        // el dinero sale: resta del saldo
 	}
 
-	public int getSemana() {
-		return semana;
-	}
-
-	// ---------- Setters privados con reglas de negocio ----------
-	private boolean setDescripcion(String descripcion) {
-		if (descripcion != null && !descripcion.strip().isEmpty()) {
-			this.descripcion = descripcion.strip();
-			return true;
-		}
-		return false;
+	// Regla RN8: no se puede gastar más de lo que se tiene (saldo nunca negativo).
+	// Sobrescribe la regla del padre y la amplía: primero revisa la regla común
+	// con super.puedeRegistrarse(...) y luego agrega la suya.
+	@Override
+	public boolean puedeRegistrarse(double saldoActual) {
+		return super.puedeRegistrarse(saldoActual) && getMonto() <= saldoActual;
 	}
 
 	// Regla RN4: la categoría debe ser una de la lista CATEGORIAS
@@ -84,27 +64,9 @@ public class Gasto {
 		return false;
 	}
 
-	// Regla RN3: el monto debe ser mayor que 0 y no superar el máximo
-	private boolean setMonto(double monto) {
-		if (monto > 0 && monto <= MONTO_MAXIMO) {
-			this.monto = monto;
-			return true;
-		}
-		return false;
-	}
-
-	// Regla RN5: la semana va de 1 a 16 (se reutiliza la constante de Ingreso)
-	private boolean setSemana(int semana) {
-		if (semana >= 1 && semana <= Ingreso.SEMANAS_SEMESTRE) {
-			this.semana = semana;
-			return true;
-		}
-		return false;
-	}
-
+	// Sobrescritura que reutiliza el toString() del padre y le agrega la categoría
 	@Override
 	public String toString() {
-		return String.format(Locale.US, "Sem %2d  %-12s %-20s -%8.2f",
-				semana, categoria, descripcion, monto);
+		return super.toString() + "  [" + categoria + "]";
 	}
 }
