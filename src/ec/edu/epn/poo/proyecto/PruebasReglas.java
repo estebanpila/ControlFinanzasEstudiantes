@@ -7,7 +7,8 @@ import java.util.Locale;
  * Los datos de Estudiante, Ingreso y Gasto solo se fijan al crearlos,
  * así que las pruebas crean objetos con datos válidos (prueba exitosa)
  * y con datos inválidos (prueba fallida) y revisan qué valor quedó guardado.
- * En Presupuesto se prueban sus operaciones públicas.
+ * En Presupuesto se prueban sus operaciones públicas y al final
+ * se prueba la herencia y el polimorfismo de Movimiento.
  */
 public class PruebasReglas {
 
@@ -52,7 +53,7 @@ public class PruebasReglas {
 		System.out.println("\n[Ingreso]");
 		Ingreso i1 = new Ingreso("Beca EPN", "beca", 200.00, 1);
 		verificar("P09", "fuente \"beca\" -> \"Beca\"",
-				i1.toString().contains("Beca "), i1.toString());
+				i1.toString().endsWith("[Beca]"), i1.toString());
 		Ingreso i2 = new Ingreso("Nada", "Familia", 0, 1);
 		verificar("P10", "monto 0 -> 0.0",
 				i2.getMonto() == 0.0, i2.toString());
@@ -65,27 +66,65 @@ public class PruebasReglas {
 		Presupuesto p = new Presupuesto(e, 40.0);
 		verificar("P12", "setLimiteSemanal(-5) rechazado",
 				!p.setLimiteSemanal(-5), "límite = " + p.getLimiteSemanal());
-		verificar("P13", "registrarIngreso(mesada $120)",
-				p.registrarIngreso(new Ingreso("Mesada", "Familia", 120.00, 1)),
+		verificar("P13", "registrar(ingreso mesada $120)",
+				p.registrar(new Ingreso("Mesada", "Familia", 120.00, 1)),
 				"saldo = " + p.getSaldo());
-		verificar("P14", "registrarIngreso(monto 0) rechazado",
-				!p.registrarIngreso(i2), "saldo = " + p.getSaldo());
-		verificar("P15", "registrarGasto(pasajes $15)",
-				p.registrarGasto(new Gasto("Pasajes", "Transporte", 15.00, 1)),
+		verificar("P14", "registrar(ingreso monto 0) rechazado",
+				!p.registrar(i2), "saldo = " + p.getSaldo());
+		verificar("P15", "registrar(gasto pasajes $15)",
+				p.registrar(new Gasto("Pasajes", "Transporte", 15.00, 1)),
 				"saldo = " + p.getSaldo());
-		verificar("P16", "registrarGasto(laptop $800) rechazado",
-				!p.registrarGasto(new Gasto("Laptop", "Materiales", 800.00, 2)),
+		verificar("P16", "registrar(gasto laptop $800) rechazado",
+				!p.registrar(new Gasto("Laptop", "Materiales", 800.00, 2)),
 				"saldo = " + p.getSaldo());
-		verificar("P17", "registrarGasto(libro $30)",
-				p.registrarGasto(new Gasto("Libro de Física", "Materiales", 30.00, 1)),
+		verificar("P17", "registrar(gasto libro $30)",
+				p.registrar(new Gasto("Libro de Física", "Materiales", 30.00, 1)),
 				"saldo = " + p.getSaldo());
 		verificar("P18", "semana 1: $45 > $40 -> alerta",
 				p.superaLimite(1), "gastó = " + p.calcularGastoDeSemana(1));
+
+		// ---------- Herencia y polimorfismo ----------
+		System.out.println("\n[Herencia y polimorfismo]");
+		Movimiento m1 = new Ingreso("Sueldo", "Trabajo", 80.00, 2);     // upcasting
+		Movimiento m2 = new Gasto("Taxi", "Transporte", 6.00, 2);       // upcasting
+		verificar("P19", "Ingreso como Movimiento: efecto +80",
+				m1.calcularEfecto() == 80.0, m1.toString());
+		verificar("P20", "Gasto como Movimiento: efecto -6",
+				m2.calcularEfecto() == -6.0, m2.toString());
+		GastoCompartido arriendo = new GastoCompartido("Arriendo", "Vivienda", 300.00, 2, 3);
+		verificar("P21", "compartido $300 entre 3 -> $100",
+				arriendo.getMonto() == 100.0, arriendo.toString());
+		GastoCompartido pizza = new GastoCompartido("Pizza", "Alimentación", 18.00, 2, 1);
+		verificar("P22", "compartido entre 1 -> se asume 2",
+				pizza.getMonto() == 9.0, pizza.toString());
+		verificar("P23", "compartido ES UN Gasto y un Movimiento",
+				arriendo instanceof Gasto && arriendo instanceof Movimiento, "instanceof = true");
+
+		Presupuesto p2 = new Presupuesto(e, 150.0);
+		Movimiento[] lista = {
+			new Ingreso("Beca", "Beca", 400.00, 2),
+			arriendo,
+			new Gasto("Cuadernos", "Materiales", 12.00, 2),
+			m2
+		};
+		for (Movimiento m : lista) {          // un mismo llamado, distinto comportamiento
+			p2.registrar(m);
+		}
+		verificar("P24", "saldo = 400 - 100 - 12 - 6",
+				p2.getSaldo() == 282.0, "saldo = " + p2.getSaldo());
+		verificar("P25", "Vivienda solo suma la parte ($100)",
+				p2.calcularGastoPorCategoria("Vivienda") == 100.0,
+				"vivienda = " + p2.calcularGastoPorCategoria("Vivienda"));
+		verificar("P26", "gasto compartido sin saldo rechazado",
+				!p2.registrar(new GastoCompartido("Viaje", "Otros", 1200.00, 3, 2)),
+				"saldo = " + p2.getSaldo());
 
 		// Líneas que NO COMPILAN a propósito (encapsulamiento):
 		// p.saldo = 1000000;       // saldo es private y no tiene setter
 		// g1.setMonto(4000);       // setMonto es private: un gasto no cambia después de crearse
 		// e.setCodigo("999999");   // setCodigo es private: el código se fija al crear al estudiante
+		// new Movimiento("X", 10, 1);  // Movimiento es abstracta: no se pueden crear objetos
+		// m1.getCategoria();       // m1 es de tipo Movimiento: solo ve los métodos de Movimiento
 
 		System.out.println("\n----------------------------------------------------");
 		System.out.printf(Locale.US, "Pruebas superadas: %d de %d%n", superadas, total);

@@ -62,11 +62,11 @@ public class AppFinanzas {
 					int semana = leerSemana(sc);
 
 					Ingreso ingreso = new Ingreso(desc, fuente, monto, semana);
-					if (presupuesto.registrarIngreso(ingreso)) {
+					if (presupuesto.registrar(ingreso)) {          // upcasting a Movimiento
 						System.out.println("Ingreso registrado: " + ingreso);
 					} else {
 						System.out.println("Ingreso rechazado: el monto debe ser mayor que 0 y hasta "
-								+ Ingreso.MONTO_MAXIMO);
+								+ Movimiento.MONTO_MAXIMO);
 					}
 				}
 				case 2 -> {
@@ -79,11 +79,20 @@ public class AppFinanzas {
 						}
 						categoria = leerTexto(sc, "): ");
 					} while (!Gasto.esCategoriaValida(categoria));
-					double monto = leerDouble(sc, "Monto: ");
+					double monto = leerDouble(sc, "Monto total: ");
 					int semana = leerSemana(sc);
+					String compartido = leerTexto(sc, "¿Es un gasto compartido? (s/n): ");
 
-					Gasto gasto = new Gasto(desc, categoria, monto, semana);
-					if (presupuesto.registrarGasto(gasto)) {
+					// La variable es de tipo Gasto, pero puede guardar un GastoCompartido
+					Gasto gasto;
+					if (compartido.strip().equalsIgnoreCase("s")) {
+						int personas = leerEntero(sc, "¿Entre cuántas personas ("
+								+ GastoCompartido.MIN_PERSONAS + "-" + GastoCompartido.MAX_PERSONAS + ")? ");
+						gasto = new GastoCompartido(desc, categoria, monto, semana, personas);
+					} else {
+						gasto = new Gasto(desc, categoria, monto, semana);
+					}
+					if (presupuesto.registrar(gasto)) {            // upcasting a Movimiento
 						System.out.println("Gasto registrado: " + gasto);
 						if (presupuesto.superaLimite(gasto.getSemana())) {
 							System.out.printf(Locale.US,
@@ -153,8 +162,8 @@ public class AppFinanzas {
 	private static int leerSemana(Scanner sc) {
 		int semana;
 		do {
-			semana = leerEntero(sc, "Semana (1-" + Ingreso.SEMANAS_SEMESTRE + "): ");
-		} while (semana < 1 || semana > Ingreso.SEMANAS_SEMESTRE);
+			semana = leerEntero(sc, "Semana (1-" + Movimiento.SEMANAS_SEMESTRE + "): ");
+		} while (semana < 1 || semana > Movimiento.SEMANAS_SEMESTRE);
 		return semana;
 	}
 
